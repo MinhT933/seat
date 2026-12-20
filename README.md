@@ -4,7 +4,7 @@ A small app where organizers create events with limited capacity and attendees s
 
 ## How to set up and run
 
-Requirements: Node.js 20 or newer.
+Requirements: **Node.js 22.13 or newer** (the app uses Node's built-in SQLite module, so there is no database to install).
 
 ```bash
 npm install
@@ -17,6 +17,7 @@ Then open http://localhost:3000.
 - The seed prints the private links of the demo attendees in the terminal, so you can try cancelling and see the waitlist move.
 - To start from an empty database, stop the app and delete `data/seats.db*`.
 - Run the tests with `npm test`.
+- Node prints `ExperimentalWarning: SQLite is an experimental feature`. This is expected and harmless.
 
 ### Seed data
 
@@ -88,7 +89,7 @@ A (assumed): No real emails are sent. The person can open their private link to 
 
 ## Key decisions and trade-offs
 
-### Tech stack: Next.js + SQLite (better-sqlite3), plain SQL
+### Tech stack: Next.js + SQLite (Node's built-in `node:sqlite`), plain SQL
 
 **Why Next.js**
 - It is a fullstack framework: the pages (frontend) and the server logic (backend, as Server Actions) live in one project.
@@ -99,13 +100,13 @@ A (assumed): No real emails are sent. The person can open their private link to 
 **Why SQLite**
 - No database server to install: the database is one file, so anyone can clone the repo and run the app at once.
 - It has real transactions, which this app needs (see below).
-- Trade-off: it is not made for many app servers writing at the same time. In production I would move to PostgreSQL with the same transaction design (`SELECT ... FOR UPDATE` on the event row).
+- Trade-off: it is not made for many app servers writing at the same time. In production I would move to PostgreSQL with the same transaction design (lock the event row with `SELECT ... FOR UPDATE`).
 
-**Why better-sqlite3 with plain SQL, not an ORM**
-- My first plan was Prisma. In my environment Prisma could not download its engine binaries, so I could not run or test it. I chose to switch rather than ship something I had not run.
-- The app has only two tables and a few queries, so plain SQL stays short and easy to read. The important rules are visible in one file (`lib/seats.ts`).
-- better-sqlite3 is synchronous, so a transaction cannot be interrupted by other code in the same process.
-- Trade-off: no type-safe query builder and no migration tool. The schema is created with `CREATE TABLE IF NOT EXISTS` at startup (`lib/db.ts`). With more tables or a real team, I would add Drizzle or Prisma for migrations.
+**Why Node's built-in `node:sqlite` with plain SQL, not an ORM**
+- My first plan was Prisma, but Prisma could not download its engine binaries in my environment, so I could not run or test it. Then I tried `better-sqlite3`, but checked a clean install and found it compiles native code during `npm install`, which can fail on a machine without build tools. The goal "runs with one command" matters more than the library, so I moved to `node:sqlite`, which is built into Node: nothing native to install.
+- The app has only two tables and a few queries, so plain SQL stays short and readable. All the important rules are in one file (`lib/seats.ts`).
+- The API is synchronous, so a transaction cannot be interrupted by other code in the same process.
+- Trade-offs: `node:sqlite` is still marked experimental and needs Node 22.13+. There is no type-safe query builder and no migration tool: the schema is created with `CREATE TABLE IF NOT EXISTS` at startup (`lib/db.ts`). With more tables or a team, I would add Drizzle or Prisma for migrations.
 
 ### Business logic decisions
 
