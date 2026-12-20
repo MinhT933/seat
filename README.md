@@ -7,6 +7,7 @@ A small app where organizers create events with limited capacity and attendees s
 Requirements: **Node.js 22.13 or newer** (the app uses Node's built-in SQLite module, so there is no database to install).
 
 ```bash
+nvm use        # optional: picks Node 22 from .nvmrc
 npm install
 npm run dev
 ```
@@ -154,4 +155,19 @@ About _X_ hours _Y_ minutes in total (_fill in your real time_).
 
 ## AI usage notes
 
-_TODO_
+I used an AI coding assistant (Claude Code) for this project. These are the cases where its output was wrong, or where I did not accept it without checking.
+
+**1. The database library: two choices that did not survive a clean install**
+- *Suggested:* Prisma with SQLite, then `better-sqlite3` after Prisma could not download its engine binaries.
+- *What was wrong:* `better-sqlite3` worked on my machine, but a clean install showed that it can compile native code during `npm install`. That fails on a computer without build tools.
+- *What I did instead:* moved to Node's built-in `node:sqlite`. The cost is that the app needs Node 22.13 or newer.
+
+**2. The last-seat test: a passing test is not proof**
+- *Suggested:* a `BEGIN IMMEDIATE` transaction, and a test where 8 processes race for one seat. The test passed.
+- *Why I did not trust it yet:* a race test can also pass because the processes never really overlap.
+- *How it was checked:* with the transaction removed, the same test fails with all 8 people confirmed for 1 seat. With the transaction back, exactly 1 is confirmed.
+
+**3. An AI code review that was partly wrong**
+- *Suggested:* that `revalidatePath` has almost no effect here, because the pages already use `force-dynamic`.
+- *What was wrong:* `force-dynamic` only matters when a page is requested. After a cancel, the user stays on the same page. Without `revalidatePath`, the cancel response contains no new page content, so the old status would stay on screen until a reload. This was checked by sending the cancel request with and without that line.
+- *What I did instead:* kept `revalidatePath`. From the same review I accepted two other points: a stricter check for the duplicate email error, and a clearer warning to save the private link.
