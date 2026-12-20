@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "3000:3000"
+    volumes:
+      - seats-data:/app/data # keeps the database between restarts
+
+volumes:
+  seats-data:

@@ -14,6 +14,14 @@ npm run dev
 
 Then open http://localhost:3000.
 
+**Or with Docker** (no Node needed on your machine):
+
+```bash
+docker compose up --build
+```
+
+The seed links are printed in the same terminal. To start again from an empty database, run `docker compose down -v`.
+
 - `npm run dev` creates the SQLite database (`data/seats.db`) and adds seed data the first time it runs.
 - The seed prints the private links of the demo attendees in the terminal, so you can try cancelling and see the waitlist move.
 - To start from an empty database, stop the app and delete `data/seats.db*`.
