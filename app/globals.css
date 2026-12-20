@@ -1,0 +1,53 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #fff;
+  --text: #1d2330;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --accent: #3b5bdb;
+  --ok: #2b8a3e;
+  --warn: #b06d00;
+  --danger: #c92a2a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+a { color: var(--accent); }
+.top { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 24px; }
+.logo { font-weight: 700; font-size: 20px; text-decoration: none; color: var(--text); }
+main { max-width: 980px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 26px; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+.card h2:first-child { margin-top: 0; }
+.grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.narrow { max-width: 560px; margin: 0 auto; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.event-link { display: grid; gap: 2px; text-decoration: none; color: inherit; }
+.event-link:hover { border-color: var(--accent); }
+.badge { justify-self: start; margin-top: 6px; font-size: 13px; padding: 2px 10px; border-radius: 99px; background: #e7f5ec; color: var(--ok); }
+.badge.full { background: #fff4e0; color: var(--warn); }
+.seats { font-size: 18px; }
+.names { padding-left: 22px; margin: 0; }
+.form { display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+input { font: inherit; font-weight: 400; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
+button { font: inherit; font-weight: 600; padding: 10px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+button.secondary { background: #eef1f6; color: var(--text); }
+button.danger { background: #fff; color: var(--danger); border: 1px solid var(--danger); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: start; }
+.error { color: var(--danger); margin: 0; }
+.success { color: var(--ok); margin: 0; }
+.status { font-size: 18px; padding: 10px 12px; border-radius: 8px; }
+.status.ok { background: #e7f5ec; color: var(--ok); }
+.status.wait { background: #fff4e0; color: var(--warn); }
+.status.off { background: #f1f3f5; color: var(--muted); }
