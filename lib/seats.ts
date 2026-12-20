@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { DB } from "./db";
+import { immediateTransaction, type DB } from "./db";
 
 // ---------- Types ----------
 
@@ -164,9 +164,9 @@ export function signUp(
   if (email.length > LIMITS.emailMax || !EMAIL_RE.test(email)) throw new UserError("Please enter a valid email.");
 
   // The check "is there a free seat?" and the insert must happen as one step.
-  // An IMMEDIATE transaction takes SQLite's write lock before reading, so two
+  // The IMMEDIATE transaction takes SQLite's write lock before reading, so two
   // signups (even from different processes) cannot both see the last free seat.
-  const run = db.transaction((): SignUpResult => {
+  return immediateTransaction(db, (): SignUpResult => {
     const event = getEventRow(db, eventId);
     if (!event) throw new UserError("Event not found.");
     if (new Date(event.startsAt) <= now) throw new UserError("This event has already started.");
@@ -184,15 +184,13 @@ export function signUp(
         .run(eventId, name, email, status, token, ts, ts);
       id = Number(info.lastInsertRowid);
     } catch (err) {
-      if (err instanceof Error && "code" in err && err.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      if (err instanceof Error && err.message.includes("UNIQUE constraint failed")) {
         throw new UserError("This email is already signed up for this event.");
       }
       throw err;
     }
     return { token, status, position: status === "waitlisted" ? waitlistPosition(db, eventId, id) : null };
   });
-
-  return run.immediate();
 }
 
 // ---------- Cancel ----------
@@ -202,7 +200,7 @@ export type CancelResult = { promotedName: string | null };
 export function cancel(db: DB, token: string, now = new Date()): CancelResult {
   // Cancelling and promoting the next person happen in ONE transaction:
   // if anything fails, nothing changes, so a seat can never be lost.
-  const run = db.transaction((): CancelResult => {
+  return immediateTransaction(db, (): CancelResult => {
     const reg = db
       .prepare(`SELECT id, event_id AS eventId, status FROM registrations WHERE cancel_token = ?`)
       .get(token) as { id: number; eventId: string; status: Status } | undefined;
@@ -219,8 +217,6 @@ export function cancel(db: DB, token: string, now = new Date()): CancelResult {
     if (reg.status !== "confirmed") return { promotedName: null };
     return promoteFromWaitlist(db, event, ts);
   });
-
-  return run.immediate();
 }
 
 /** Moves the first waitlisted person to confirmed, if a seat is free. Call inside a transaction. */

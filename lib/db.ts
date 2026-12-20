@@ -1,8 +1,8 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 
-export type DB = Database.Database;
+export type DB = DatabaseSync;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS events (
@@ -37,11 +37,11 @@ CREATE INDEX IF NOT EXISTS registrations_event_status
 
 export function openDb(file: string): DB {
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
+  const db = new DatabaseSync(file);
+  db.exec("PRAGMA journal_mode = WAL");
+  db.exec("PRAGMA foreign_keys = ON");
   // If another process holds the write lock, wait instead of failing at once.
-  db.pragma("busy_timeout = 5000");
+  db.exec("PRAGMA busy_timeout = 5000");
   db.exec(SCHEMA);
   return db;
 }
@@ -56,4 +56,21 @@ const globalForDb = globalThis as unknown as { seatsDb?: DB };
 export function getDb(): DB {
   if (!globalForDb.seatsDb) globalForDb.seatsDb = openDb(defaultDbPath());
   return globalForDb.seatsDb;
+}
+
+/**
+ * Runs fn inside a BEGIN IMMEDIATE transaction: SQLite's write lock is taken
+ * before anything is read, so no other connection can change the data in between.
+ * Commits if fn returns, rolls back if it throws.
+ */
+export function immediateTransaction<T>(db: DB, fn: () => T): T {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
 }
