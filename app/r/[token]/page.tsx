@@ -34,8 +34,9 @@ export default async function MyRegistrationPage({ params }: { params: Promise<{
 
         {reg.status !== "cancelled" && (
           <>
-            <p className="muted small">
-              Save this page. This private link is the only way to check your status or cancel.
+            <p className="notice">
+              <strong>Save this link now.</strong> It is the only way to check your status or cancel, and it cannot be
+              recovered if you lose it.
             </p>
             <div className="row">
               <CopyLink />

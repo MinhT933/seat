@@ -184,7 +184,8 @@ export function signUp(
         .run(eventId, name, email, status, token, ts, ts);
       id = Number(info.lastInsertRowid);
     } catch (err) {
-      if (err instanceof Error && err.message.includes("UNIQUE constraint failed")) {
+      // Match only the (event_id, email) index, not the UNIQUE on cancel_token.
+      if (err instanceof Error && err.message.includes("UNIQUE constraint failed: registrations.event_id")) {
         throw new UserError("This email is already signed up for this event.");
       }
       throw err;

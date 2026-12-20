@@ -50,4 +50,5 @@ button.danger { background: #fff; color: var(--danger); border: 1px solid var(--
 .status { font-size: 18px; padding: 10px 12px; border-radius: 8px; }
 .status.ok { background: #e7f5ec; color: var(--ok); }
 .status.wait { background: #fff4e0; color: var(--warn); }
+.notice { border-left: 4px solid var(--warn); background: #fff4e0; padding: 10px 12px; border-radius: 4px; }
 .status.off { background: #f1f3f5; color: var(--muted); }
